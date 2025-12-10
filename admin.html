@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOPE | Command Center</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* --- DESIGN SYSTEM (Igual ao Site) --- */
+        :root {
+            --bg-deep: #050505; 
+            --bg-surface: #0f0f0f; 
+            --bg-glass: rgba(10, 10, 10, 0.7);
+            
+            --neon: #C2FF58;
+            --neon-dim: rgba(194, 255, 88, 0.1);
+            
+            --text-main: #f0f0f0; 
+            --text-muted: #888888;
+            --border: rgba(255, 255, 255, 0.1);
+            
+            --font-display: 'Syne', sans-serif;       
+            --font-body: 'Inter', sans-serif;         
+            --font-mono: 'JetBrains Mono', monospace; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
+        body { 
+            background-color: var(--bg-deep); 
+            color: var(--text-main); 
+            font-family: var(--font-body);
+            height: 100vh; overflow: hidden;
+            display: flex;
+        }
+
+        /* Background Noise */
+        body::before {
+            content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+        }
+
+        /* --- LOGIN SCREEN (SECURITY GATE) --- */
+        .login-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--bg-deep);
+            display: flex; justify-content: center; align-items: center;
+            transition: 0.5s;
+        }
+        .login-box {
+            background: var(--bg-surface); padding: 3rem; 
+            border: 1px solid var(--border); border-radius: 20px;
+            width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden;
+        }
+        .login-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon), transparent);
+        }
+
+        /* --- SIDEBAR (CONTROL PANEL) --- */
+        .sidebar {
+            width: 280px; background: var(--bg-surface); 
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 2rem;
+            z-index: 10;
+        }
+        .logo { 
+            font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; 
+            color: #fff; margin-bottom: 3rem; display: flex; align-items: center; gap: 10px; 
+        }
+        .logo span { color: var(--neon); }
+
+        .nav-group { margin-bottom: 2rem; }
+        .nav-label { 
+            font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; 
+            color: var(--text-muted); margin-bottom: 10px; letter-spacing: 1px;
+        }
+        .nav-btn {
+            width: 100%; text-align: left; background: transparent; border: none;
+            color: var(--text-muted); padding: 12px 15px; cursor: pointer;
+            border-radius: 8px; font-family: var(--font-body); font-weight: 500;
+            display: flex; align-items: center; gap: 12px; transition: 0.3s; margin-bottom: 5px;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.03); color: #fff; }
+        .nav-btn.active { 
+            background: var(--neon-dim); color: var(--neon); 
+            border: 1px solid rgba(194, 255, 88, 0.2); 
+        }
+        .nav-btn i { width: 20px; text-align: center; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1; overflow-y: auto; padding: 3rem; position: relative;
+            scroll-behavior: smooth;
+        }
+        
+        /* Formulários e Cards */
+        .section-tab { display: none; animation: fadeIn 0.4s ease; max-width: 900px; margin: 0 auto; padding-bottom: 100px; }
+        .section-tab.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-card {
+            background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+            border-radius: 12px; padding: 2rem; margin-bottom: 2rem;
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 15px;
+        }
+        .card-title { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: #fff; }
+
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; font-family: var(--font-mono); }
+        
+        input[type="text"], input[type="email"], input[type="password"], textarea {
+            width: 100%; background: #050505; border: 1px solid var(--border);
+            color: #fff; padding: 12px 15px; border-radius: 6px;
+            font-family: var(--font-body); font-size: 0.95rem; transition: 0.3s;
+        }
+        input:focus, textarea:focus { border-color: var(--neon); box-shadow: 0 0 15px var(--neon-dim); }
+        
+        /* Color Picker Custom */
+        input[type="color"] { 
+            -webkit-appearance: none; border: none; width: 40px; height: 40px; 
+            border-radius: 50%; cursor: pointer; background: none; 
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
+
+        /* Switch Toggle */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--neon); }
+        input:checked + .slider:before { transform: translateX(20px); background-color: #000; }
+
+        /* Save Bar (HUD Style) */
+        .save-bar {
+            position: fixed; bottom: 30px; right: 30px; left: 310px;
+            background: rgba(10,10,10,0.8); backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 12px;
+            padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; gap: 20px;
+            z-index: 100; transition: 0.3s;
+        }
+        .save-info { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+        
+        .btn-primary {
+            background: var(--neon); color: #000; border: none;
+            padding: 12px 30px; font-weight: 700; border-radius: 6px;
+            cursor: pointer; font-family: var(--font-mono); text-transform: uppercase;
+            transition: 0.3s; display: flex; align-items: center; gap: 10px;
+        }
+        .btn-primary:hover { box-shadow: 0 0 20px var(--neon); transform: translateY(-2px); }
+
+        /* Image Upload */
+        .upload-area {
+            border: 2px dashed var(--border); padding: 30px; text-align: center;
+            border-radius: 8px; cursor: pointer; position: relative; transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--neon); background: var(--neon-dim); }
+        .upload-area i { font-size: 2rem; color: var(--text-muted); margin-bottom: 10px; display: block; }
+        .preview-img { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 2px solid var(--neon); margin-top: 15px; display: none; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        
+        .hidden { display: none !important; }
+        
+        /* Toast Notifications */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 20000; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: #151515; border: 1px solid var(--border); border-left: 3px solid var(--neon);
+            padding: 15px 20px; border-radius: 4px; color: #fff; min-width: 280px;
+            display: flex; align-items: center; gap: 10px; font-size: 0.9rem;
+            animation: slideIn 0.3s ease; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div id="login-section" class="login-overlay">
+        <div class="login-box">
+            <h2 style="font-family:var(--font-display); font-size:2rem; margin-bottom:2rem;">SOPE<span style="color:var(--neon)">.ADMIN</span></h2>
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email de Acesso">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Senha Mestra">
+            </div>
+            <button class="btn-primary" id="btn-login" style="width:100%; justify-content: center;" onclick="login()">
+                ENTRAR NO SISTEMA
+            </button>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden" style="display: flex; width: 100%; height: 100%;">
+        
+        <aside class="sidebar">
+            <div class="logo">SOPE<span>.</span></div>
+            
+            <div class="nav-group">
+                <div class="nav-label">Configuração</div>
+                <button class="nav-btn active" onclick="switchTab('general', this)">
+                    <i class="fas fa-globe"></i> Global & SEO
+                </button>
+                <button class="nav-btn" onclick="switchTab('hero', this)">
+                    <i class="fas fa-bolt"></i> Hero & Avisos
+                </button>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-label">Conteúdo</div>
+                <button class="nav-btn" onclick="switchTab('sections', this)">
+                    <i class="fas fa-layer-group"></i> Serviços & Manifesto
+                </button>
+                <button class="nav-btn" onclick="switchTab('footer', this)">
+                    <i class="fas fa-user-astronaut"></i> Fundador & Footer
+                </button>
+            </div>
+
+            <div style="flex:1"></div>
+            
+            <div class="nav-group">
+                <a href="index.html" target="_blank" class="nav-btn" style="color:var(--neon)">
+                    <i class="fas fa-external-link-alt"></i> Ver Site Online
+                </a>
+                <button class="nav-btn" onclick="logout()" style="color:#ff5555">
+                    <i class="fas fa-power-off"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <div id="tab-general" class="section-tab active">
+                <h2 style="margin-bottom:20px; font-family:var(--font-display);">Identidade <span style="color:var(--neon)">Visual</span></h2>
+                
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Tema Principal</span>
+                    </div>
+                    <div class="input-group" style="display:flex; align-items:center; gap:20px;">
+                        <div>
+                            <label>Cor Neon (Accent)</label>
+                            <input type="color" id="neon_color" oninput="updateLiveTheme(this.value); markUnsaved();">
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); max-width:300px;">
+                            Essa cor define os botões, brilhos e destaques do site inteiro. O painel atualiza em tempo real.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">SEO & Meta</span>
+                    </div>
+                    <div class="input-group">
+                        <label>Título da Página (Browser Tab)</label>
+                        <input type="text" id="seo_title" oninput="markUnsaved()">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição (Google)</label>
+                        <textarea id="seo_description" rows="3" oninput="markUnsaved()"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Head Scripts (Analytics/Pixel)</label>
+                        <textarea id="scripts_head" rows="4" style="font-family:monospace; color:var(--neon);" oninput="markUnsaved()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-hero" class="section-tab">
+                <h2 style="margin-bottom:20px; font-family:var(--font-display);">Topo do <span style="color:var(--neon)">Site</span></h2>
+                
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Barra de Aviso (Topo)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="show_announcement" onchange="markUnsaved()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>Texto do Aviso</label>
+                        <input type="text" id="announcement_text" oninput="markUnsaved()">
+                    </div>
+                    <div class="input-group">
+                        <label>Cor do Brilho (Glow)</label>
+                        <input type="color" id="announcement_color" oninput="markUnsaved()">
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Hero Section</span>
+                        <label class="switch">
+                            <input type="checkbox" id="show_hero" onchange="markUnsaved()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>Título Principal (H1)</label>
+                        <textarea id="hero_title" rows="2" oninput="markUnsaved()"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Subtítulo</label>
+                        <textarea id="hero_subtitle" rows="2" oninput="markUnsaved()"></textarea>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:20px;">
+                        <div>
+                            <label>Estatística 1 (Número)</label>
+                            <input type="text" id="hero_stat_num_1" oninput="markUnsaved()">
+                            <label style="margin-top:10px">Rótulo</label>
+                            <input type="text" id="hero_stat_label_1" oninput="markUnsaved()">
+                        </div>
+                        <div>
+                            <label>Estatística 2 (Número)</label>
+                            <input type="text" id="hero_stat_num_2" oninput="markUnsaved()">
+                            <label style="margin-top:10px">Rótulo</label>
+                            <input type="text" id="hero_stat_label_2" oninput="markUnsaved()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-sections" class="section-tab">
+                <h2 style="margin-bottom:20px; font-family:var(--font-display);">Grid de <span style="color:var(--neon)">Serviços</span></h2>
+                
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Manifesto (S.O.P.E)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="show_manifesto" onchange="markUnsaved()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>Texto Marquee (Faixa Rolante)</label>
+                        <input type="text" id="marquee_text" oninput="markUnsaved()">
+                    </div>
+                    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+                        <div><label>S</label><input type="text" id="manifesto_s" oninput="markUnsaved()"></div>
+                        <div><label>O</label><input type="text" id="manifesto_o" oninput="markUnsaved()"></div>
+                        <div><label>P</label><input type="text" id="manifesto_p" oninput="markUnsaved()"></div>
+                        <div><label>E</label><input type="text" id="manifesto_e" oninput="markUnsaved()"></div>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Bento Grid (Cards)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="show_bento" onchange="markUnsaved()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="input-group" style="border-left:2px solid var(--neon); padding-left:15px;">
+                        <label style="color:var(--text-main)">CARD 1 (Grande)</label>
+                        <input type="text" id="bento_1_title" placeholder="Título" style="margin-bottom:5px" oninput="markUnsaved()">
+                        <textarea id="bento_1_desc" rows="2" placeholder="Descrição" oninput="markUnsaved()"></textarea>
+                    </div>
+                    
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:20px;">
+                        <div class="input-group" style="border-left:2px solid var(--border); padding-left:15px;">
+                            <label>CARD 2 (Sistemas)</label>
+                            <input type="text" id="bento_2_title" placeholder="Título" style="margin-bottom:5px" oninput="markUnsaved()">
+                            <textarea id="bento_2_desc" rows="2" placeholder="Descrição" oninput="markUnsaved()"></textarea>
+                        </div>
+                        <div class="input-group" style="border-left:2px solid var(--border); padding-left:15px;">
+                            <label>CARD 3 (Design)</label>
+                            <input type="text" id="bento_3_title" placeholder="Título" style="margin-bottom:5px" oninput="markUnsaved()">
+                            <textarea id="bento_3_desc" rows="2" placeholder="Descrição" oninput="markUnsaved()"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="border-left:2px solid var(--border); padding-left:15px; margin-top:20px;">
+                        <label>CARD 4 (Wide)</label>
+                        <input type="text" id="bento_4_title" placeholder="Título" style="margin-bottom:5px" oninput="markUnsaved()">
+                        <textarea id="bento_4_desc" rows="2" placeholder="Descrição" oninput="markUnsaved()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-footer" class="section-tab">
+                <h2 style="margin-bottom:20px; font-family:var(--font-display);">Perfil & <span style="color:var(--neon)">Contato</span></h2>
+                
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Perfil do Fundador</span>
+                        <label class="switch">
+                            <input type="checkbox" id="show_founder" onchange="markUnsaved()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Foto de Perfil</label>
+                        <div class="upload-area" onclick="document.getElementById('founder_file').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Clique para alterar a foto</span>
+                            <input type="file" id="founder_file" accept="image/*" style="display:none">
+                        </div>
+                        <div style="display:flex; justify-content:center;">
+                            <img id="preview_founder" class="preview-img">
+                        </div>
+                        <input type="hidden" id="founder_img">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Nome / Cargo</label>
+                        <input type="text" id="founder_role" oninput="markUnsaved()">
+                    </div>
+                    <div class="input-group">
+                        <label>Citação (Quote)</label>
+                        <textarea id="founder_quote" rows="2" oninput="markUnsaved()"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="card-header">
+                        <span class="card-title">Links & Rodapé</span>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fab fa-whatsapp"></i> Link WhatsApp</label>
+                        <input type="text" id="whatsapp_link" placeholder="https://wa.me/..." oninput="markUnsaved()">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fab fa-instagram"></i> Link Instagram</label>
+                        <input type="text" id="social_instagram" placeholder="https://instagram.com/..." oninput="markUnsaved()">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:20px;">
+                        <div><label>Endereço Linha 1</label><input type="text" id="footer_address_1" oninput="markUnsaved()"></div>
+                        <div><label>Endereço Linha 2</label><input type="text" id="footer_address_2" oninput="markUnsaved()"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <div class="save-bar">
+            <span class="save-info" id="save-info">Sistema sincronizado</span>
+            <button class="btn-primary" onclick="saveConfig()">
+                <i class="fas fa-save"></i> SALVAR
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- SUPABASE CONFIG ---
+        const SUPABASE_URL = 'https://tfcoxglmhmxkzdogkopx.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmY294Z2xtaG14a3pkb2drb3B4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyOTA0OTYsImV4cCI6MjA4MDg2NjQ5Nn0.3NHI8_qBKvUj78BIXitcHP4J4NIjMvQfZdSD3rbokXU';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- UI HELPERS ---
+        function updateLiveTheme(color) { 
+            document.documentElement.style.setProperty('--neon', color);
+            document.documentElement.style.setProperty('--neon-dim', color + '20'); // 20% opacidade
+        }
+        
+        function markUnsaved() { 
+            document.body.classList.add('unsaved'); 
+            document.getElementById('save-info').innerText = "Alterações pendentes..."; 
+        }
+        
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.section-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function showToast(msg, type='success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            if(type === 'error') toast.style.borderLeftColor = '#ff5555';
+            
+            toast.innerHTML = type === 'success' 
+                ? `<i class="fas fa-check-circle" style="color:var(--neon)"></i> ${msg}`
+                : `<i class="fas fa-times-circle" style="color:#ff5555"></i> ${msg}`;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // --- AUTH ---
+        // Verifica sessão ao abrir
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session) {
+                initAdmin();
+            } else {
+                // Se não tem sessão, fica na tela de login
+            }
+        });
+
+        async function login() {
+            const btn = document.getElementById('btn-login');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ACESSANDO...';
+            
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            const { error } = await supabase.auth.signInWithPassword({ email: email, password: pass });
+
+            if (error) {
+                showToast("Erro: " + error.message, 'error');
+                btn.innerHTML = originalText;
+            } else {
+                initAdmin();
+            }
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            location.reload();
+        }
+
+        function initAdmin() {
+            document.getElementById('login-section').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('admin-panel').classList.remove('hidden');
+            }, 500);
+            loadData();
+        }
+
+        // --- DATA LOAD ---
+        async function loadData() {
+            const { data, error } = await supabase.from('site_config').select('*').eq('id', 1).single();
+            
+            if (error) {
+                console.warn("Sem config, usando padrão.");
+                return;
+            }
+
+            if (data) {
+                // Aplica Tema
+                if(data.neon_color) {
+                    document.getElementById('neon_color').value = data.neon_color;
+                    updateLiveTheme(data.neon_color);
+                }
+
+                // Mapeia IDs simples
+                const fields = [
+                    'seo_title', 'seo_description', 'scripts_head',
+                    'announcement_text', 'announcement_color',
+                    'hero_title', 'hero_subtitle', 
+                    'hero_stat_num_1', 'hero_stat_label_1', 'hero_stat_num_2', 'hero_stat_label_2',
+                    'marquee_text', 
+                    'manifesto_s', 'manifesto_o', 'manifesto_p', 'manifesto_e',
+                    'bento_1_title', 'bento_1_desc', 'bento_2_title', 'bento_2_desc',
+                    'bento_3_title', 'bento_3_desc', 'bento_4_title', 'bento_4_desc',
+                    'founder_role', 'founder_quote', 'founder_img',
+                    'whatsapp_link', 'social_instagram',
+                    'footer_address_1', 'footer_address_2'
+                ];
+
+                fields.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el && data[id]) el.value = data[id];
+                });
+
+                // Checkboxes
+                const checks = ['show_announcement', 'show_hero', 'show_manifesto', 'show_bento', 'show_founder'];
+                checks.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.checked = data[id];
+                });
+
+                // Imagem Preview
+                if(data.founder_img) {
+                    const preview = document.getElementById('preview_founder');
+                    preview.src = data.founder_img;
+                    preview.style.display = 'block';
+                }
+            }
+        }
+
+        // --- DATA SAVE (UPSERT) ---
+        async function saveConfig() {
+            const btn = document.querySelector('.btn-primary');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SALVANDO...';
+
+            // Coleta dados
+            const updates = { id: 1 }; // Força ID 1
+            
+            // Textos e Cores
+            document.querySelectorAll('input[type="text"], input[type="color"], textarea, input[type="hidden"]').forEach(el => {
+                if(el.id) updates[el.id] = el.value;
+            });
+
+            // Checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+                if(el.id) updates[el.id] = el.checked;
+            });
+
+            // Envia (Upsert cria se não existir)
+            const { error } = await supabase.from('site_config').upsert(updates);
+
+            if (error) {
+                showToast("Erro ao salvar: " + error.message, 'error');
+                btn.innerHTML = "ERRO";
+            } else {
+                showToast("Configurações salvas e publicadas!");
+                btn.innerHTML = '<i class="fas fa-check"></i> SALVO';
+                document.body.classList.remove('unsaved');
+                document.getElementById('save-info').innerText = "Sincronizado";
+                setTimeout(() => btn.innerHTML = originalText, 2000);
+            }
+        }
+
+        // --- FILE UPLOAD ---
+        document.getElementById('founder_file').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const status = document.querySelector('.upload-area span');
+            const originalText = status.innerText;
+            status.innerText = "Enviando...";
+
+            const fileName = 'founder-' + Date.now();
+            
+            // Upload
+            const { error } = await supabase.storage.from('site-assets').upload(fileName, file);
+
+            if (error) {
+                showToast("Upload falhou: " + error.message, 'error');
+                status.innerText = originalText;
+            } else {
+                // Get URL
+                const { data } = supabase.storage.from('site-assets').getPublicUrl(fileName);
+                
+                document.getElementById('founder_img').value = data.publicUrl;
+                const preview = document.getElementById('preview_founder');
+                preview.src = data.publicUrl;
+                preview.style.display = 'block';
+                
+                status.innerText = "Foto carregada!";
+                markUnsaved();
+            }
+        });
+
+    </script>
+</body>
+</html>

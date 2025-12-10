@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1" />
+        
+        <title>SOPE | Soluções Digitais</title>
+        <meta name="description" content="Soluções digitais de alta performance para escalar seu negócio.">
+        
+        <meta property="og:title" content="SOPE | Soluções Digitais">
+        <meta property="og:description" content="Especialistas em crescimento digital.">
+        <meta property="og:image" content="assets/og-image.jpg">
+
+        <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+        
+        <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link href="css/styles.css" rel="stylesheet" />
+
+        <style>
+            /* Travas de Segurança & Grid */
+            html { scroll-behavior: smooth; }
+            .hidden-view { display: none !important; }
+            .section-hidden { display: none !important; }
+            
+            .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; min-height: 400px; width: 100%; }
+            .bento-card { display: flex; flex-direction: column; position: relative; opacity: 1; visibility: visible; }
+            @media(max-width: 992px) { .bento-grid { grid-template-columns: 1fr; } }
+        </style>
+    </head>
+    
+    <body class="is-locked">
+        
+        <div id="announcement-bar" class="announcement-bar">
+            <div class="announcement-content">
+                <div class="announcement-icon-box">
+                    <div class="status-beacon"></div>
+                    <span>AVISO</span>
+                </div>
+                <span id="announcement-text">Carregando...</span>
+            </div>
+            <button class="close-announcement" onclick="closeAnnouncement()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="noise-overlay"></div>
+        <div class="cursor-dot" data-cursor-dot></div>
+        <div class="cursor-outline" data-cursor-outline></div>
+
+        <div class="preloader">
+            <div class="loader-content">
+                <svg class="sope-logo-loader" viewBox="0 0 600 150">
+                    <text x="50%" y="50%" dy=".35em" text-anchor="middle" class="logo-text">SOPE</text>
+                </svg>
+                <div class="loading-meta">
+                    <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+                    <div class="loading-percent">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-menu-overlay">
+            <div class="menu-backdrop" onclick="toggleMenu()"></div>
+            <div class="menu-content">
+                <div class="menu-header">
+                    <span class="menu-title">NAVEGAÇÃO</span>
+                    <button class="close-menu-btn" onclick="toggleMenu()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <ul class="mobile-links" id="mobile-menu-list">
+                    <li style="--delay: 0.1s"><a href="#page-top" onclick="toggleMenu()">Início</a></li>
+                    <li style="--delay: 0.2s"><a href="#bento-section" onclick="toggleMenu()">Expertise</a></li>
+                    <li style="--delay: 0.3s"><a href="#founder-section" onclick="toggleMenu()">Sobre</a></li>
+                    <li style="--delay: 0.4s"><a href="#contato" onclick="toggleMenu()">Contato</a></li>
+                </ul>
+
+                <div class="menu-footer">
+                    <p>Vamos criar o futuro?</p>
+                    <a href="https://wa.me/seuphone" class="btn-mobile-neon">
+                        INICIAR PROJETO <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div id="smooth-wrapper">
+            
+            <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+                <div class="container-fluid px-lg-5 px-4">
+                    
+                    <a class="navbar-brand hover-trigger" href="#page-top">SOPE<span class="dot">.</span></a>
+
+                    <div class="nav-controls d-flex align-items-center order-lg-3 gap-3">
+                        <button id="theme-toggle" class="theme-switch hover-trigger">
+                            <i class="fas fa-sun icon-sun"></i><i class="fas fa-moon icon-moon"></i>
+                        </button>
+                        
+                        <button class="menu-btn-custom hover-trigger" id="mobile-trigger" onclick="toggleMenu()">
+                            <div class="hamburger-box">
+                                <span class="line-1"></span><span class="line-2"></span>
+                            </div>
+                        </button>
+
+                        <a href="https://wa.me/seuphone" class="btn-glitch d-none d-lg-flex ms-3 hover-trigger" data-text="FALAR COM CONSULTOR">
+                            FALAR COM CONSULTOR
+                        </a>
+                    </div>
+
+                    <div class="collapse navbar-collapse justify-content-center order-lg-2" id="navbarResponsive">
+                        <ul class="navbar-nav align-items-center" id="desktop-menu-list">
+                            <li class="nav-item"><a class="nav-link" href="#page-top">Início</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#bento-section">Expertise</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#founder-section">Sobre</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#contato">Contato</a></li>
+                        </ul>
+                    </div>
+
+                </div>
+            </nav>
+
+            <div id="home-view">
+                
+                <header class="masthead" id="page-top">
+                    <div class="grid-background"></div>
+                    <div class="container h-100 position-relative z-2">
+                        <div class="row h-100 align-items-center">
+                            <div class="col-lg-10">
+                                <div class="hero-tag mb-4"><span class="status-dot"></span> SOLUÇÕES PARA NEGÓCIOS</div>
+                                <h1 class="display-1 hero-title">Tecnologia que vira <br><span class="highlight-neon">faturamento.</span></h1>
+                                <p class="lead mt-4 hero-subtitle">Criamos ecossistemas digitais focados no crescimento da sua operação.</p>
+                                
+                                <div class="hero-stats mt-5 d-flex gap-4 gap-lg-5">
+                                    <div class="stat-item"><span class="number" id="stat-num-1">+6</span><span class="label" id="stat-label-1">Anos de Mercado</span></div>
+                                    <div class="stat-item"><span class="number" id="stat-num-2">100%</span><span class="label" id="stat-label-2">Foco no Cliente</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scroll-down"><p>SCROLL</p><div class="line"></div></div>
+                </header>
+
+                <div class="marquee-section">
+                    <div class="marquee-content"><span>CARREGANDO SISTEMA...</span></div>
+                </div>
+
+                <section class="sope-reveal-section" id="manifesto-section">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-4 mb-5 mb-lg-0">
+                                <h2 class="vertical-title">O QUE É A <br><span class="text-neon">SOPE?</span></h2>
+                            </div>
+                            <div class="col-lg-8">
+                                <div class="acronym-wrapper">
+                                    <div class="acronym-row hover-trigger" id="row-s"><div class="letter">S</div><div class="meaning">SISTEMA</div></div><div class="sep-line"></div>
+                                    <div class="acronym-row hover-trigger" id="row-o"><div class="letter">O</div><div class="meaning">ONLINE</div></div><div class="sep-line"></div>
+                                    <div class="acronym-row hover-trigger" id="row-p"><div class="letter">P</div><div class="meaning">PARA</div></div><div class="sep-line"></div>
+                                    <div class="acronym-row hover-trigger" id="row-e"><div class="letter">E</div><div class="meaning">EMPRESAS</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="services-section" id="bento-section">
+                    <div class="container">
+                        <div class="section-header mb-5">
+                            <h2 class="display-4">Nossas <span class="text-neon">Expertises</span></h2>
+                            <p>Ferramentas desenhadas para resolver problemas de negócio.</p>
+                        </div>
+                        <div class="bento-grid">
+                            <div class="bento-card large-card card-ecommerce hover-trigger"><div class="card-content"><div class="icon-header"><i class="fas fa-chart-line"></i></div><h3>Canais de Venda Online</h3><p>Lojas virtuais.</p><div class="tags"><span>Vendas 24/7</span><span>Checkout</span></div></div><div class="card-bg-image"></div></div>
+                            <div class="bento-card card-systems hover-trigger"><div class="card-content"><div class="icon-header"><i class="fas fa-cogs"></i></div><h3>Gestão & Processos</h3><p>Sistemas internos.</p></div></div>
+                            <div class="bento-card card-design hover-trigger"><div class="card-content"><div class="icon-header"><i class="fas fa-gem"></i></div><h3>Autoridade de Marca</h3><p>Design estratégico.</p></div></div>
+                            <div class="bento-card wide-card card-tech hover-trigger"><div class="card-content d-flex align-items-center justify-content-between flex-wrap gap-3"><div><h3>Segurança & Performance</h3><p class="mb-0">Sites rápidos.</p></div><div class="tech-stack-icons"><i class="fas fa-shield-alt"></i><i class="fas fa-bolt"></i><i class="fas fa-mobile-alt"></i></div></div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="founder-section" id="founder-section">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5 order-2 order-lg-1">
+                                <div class="founder-img-wrapper hover-trigger">
+                                    <img src="assets/jpsias.PNG" alt="Founder" class="founder-photo img-fluid">
+                                </div>
+                            </div>
+                            <div class="col-lg-6 offset-lg-1 order-1 order-lg-2 mb-5 mb-lg-0">
+                                <h2 class="display-5">De um sonho adolescente <br> à realidade.</h2>
+                                <blockquote class="founder-quote">"Não vendo software. Vendo a solução."</blockquote>
+                                <p class="text-muted mt-4">Josias — Especialista Digital.</p>
+                                <a href="https://www.instagram.com/sistemasope" target="_blank" class="btn-link-arrow hover-trigger">Acompanhe no Instagram <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="dynamic-view" class="hidden-view"></div>
+
+            <footer class="footer-cta" id="contato">
+                <div class="container">
+                    <div class="cta-box">
+                        <h2 class="display-2 text-center mb-5">Tem um desafio?<br><span class="outline-text">Vamos resolver.</span></h2>
+                        <div class="text-center"><a href="https://wa.me/seuphone" class="btn-neon-big hover-trigger">FALAR COM ESPECIALISTA <i class="fab fa-whatsapp"></i></a></div>
+                    </div>
+                    <div class="footer-bottom mt-5 d-flex flex-column flex-md-row justify-content-between align-items-center">
+                        <div class="address text-center text-md-start mb-3 mb-md-0">
+                            <p class="mb-0 opacity-50" id="footer-addr-1">Venâncio Aires - RS</p>
+                            <p class="mb-0 opacity-50" id="footer-addr-2">Brasil</p>
+                        </div>
+                        <div class="brand-footer"><h2>SOPE<span class="dot">.</span></h2></div>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="js/scripts.js"></script>
+    </body>
+</html>
